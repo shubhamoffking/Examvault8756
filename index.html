@@ -1,0 +1,765 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b33">
+<title>ExamVault 7.0</title>
+
+<style>
+:root{
+  --bg:#071b33;--surface:#102e50;--surface2:#173b60;
+  --card:#102e50;--text:#edf6ff;--muted:#a8bfd5;
+  --primary:#42b8ff;--accent:#ffd34e;--border:#254768;
+  --green:#40d6a0;--red:#ff7272;--shadow:0 8px 24px #0003;
+}
+body.light{
+  --bg:#edf5fc;--surface:#fff;--surface2:#e0edf8;
+  --card:#fff;--text:#102b47;--muted:#5d748b;
+  --primary:#087fc4;--accent:#e7a900;--border:#cbdceb;
+  --green:#15996c;--red:#d94a4a;--shadow:0 8px 24px #16324d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;font-size:21px;letter-spacing:.3px}
+.brand span{color:var(--primary)}
+.header-right{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:9px}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--surface2);display:grid;place-items:center;font-size:22px}
+main{max-width:950px;margin:auto;padding:16px 14px 95px}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:8px 0}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+p{line-height:1.55}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,#0c4775,#102e50 65%,#173b60);border:1px solid #2d6c98;border-radius:20px;padding:20px;margin:12px 0}
+.hero h1{font-size:26px}
+.hero p{color:#d2eaff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface2);border-radius:14px;padding:13px}
+.stat strong{font-size:22px;display:block;margin-top:5px}
+.btn{background:var(--primary);color:#06223b;border:0;border-radius:11px;padding:11px 15px;font-weight:700}
+.btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.gold{background:var(--accent);color:#382900}
+.btn.danger{background:var(--red);color:#fff}
+.btn.small{padding:7px 10px;font-size:12px}
+.full{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.subject{display:flex;align-items:center;gap:12px}
+.subject-icon{font-size:25px;width:45px;height:45px;display:grid;place-items:center;background:var(--surface2);border-radius:13px}
+.progress{height:9px;background:var(--surface2);border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{height:100%;display:block;background:var(--green);border-radius:20px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}
+.tabs button{white-space:nowrap}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);margin:5px 0 10px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:var(--muted)}
+.topic{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border)}
+.topic input{width:auto;margin:0;accent-color:var(--green)}
+.question{font-size:17px;font-weight:700;line-height:1.5;margin:12px 0}
+.option{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:11px}
+.option.correct{border-color:var(--green);background:#15996c22}
+.option.wrong{border-color:var(--red);background:#d94a4a22}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.nav-btn{background:none;border:0;color:var(--muted);font-size:11px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav-btn b{font-size:20px}
+.nav-btn.active{color:var(--primary);font-weight:800}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--surface2);font-size:12px;color:var(--accent)}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(480px,100%);max-height:85vh;overflow:auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:32px}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">Exam<span>Vault</span> <small style="font-size:11px;color:var(--muted)">7.0</small></div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="toggleTheme()" title="Change theme">☀️/🌙</button>
+    <button class="icon-btn" onclick="showPage('profile')" id="headerAvatar">👨‍🎓</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="row">
+      <div>
+        <span class="badge">YOUR LEARNING VAULT</span>
+        <h1>Learn smarter.<br>Score higher. 🎯</h1>
+        <p>Every chapter brings you closer to your goal.</p>
+      </div>
+      <div style="font-size:55px">🦉</div>
+    </div>
+    <button class="btn gold" onclick="showPage('learn')">Start Learning →</button>
+  </div>
+
+  <div class="row"><h2>Welcome back!</h2><span class="badge" id="rankHome">Bronze I</span></div>
+  <div class="grid">
+    <div class="stat">⭐ Total XP<strong id="homeXP">0</strong></div>
+    <div class="stat">📚 Completed<strong id="homeCompleted">0</strong></div>
+    <div class="stat">🎯 Accuracy<strong id="homeAccuracy">0%</strong></div>
+    <div class="stat">🔥 Study streak<strong id="homeStreak">1 day</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Vaulty says...</h2><span>🦉</span></div>
+    <p id="vaultyMessage">Small daily progress creates extraordinary results. Keep going!</p>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Overall syllabus</h2><b id="homeProgressText">0%</b></div>
+    <div class="progress"><span id="homeProgress" style="width:0%"></span></div>
+    <p class="muted" id="homeProgressSub">0 of 12 chapters completed</p>
+    <button class="btn secondary full" onclick="showPage('progress')">View progress</button>
+  </div>
+
+  <div class="card">
+    <h2>Today's tasks</h2>
+    <div id="homeTasks"></div>
+    <button class="btn secondary full" onclick="showPage('tasks')">View all tasks</button>
+  </div>
+
+  <div class="card">
+    <h2>Quick access</h2>
+    <div class="grid">
+      <button class="btn secondary" onclick="showPage('practice')">📝 Practice</button>
+      <button class="btn secondary" onclick="showPage('calendar')">📅 Exams</button>
+      <button class="btn secondary" onclick="showPage('learn')">📖 Library</button>
+    </div>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section id="learn" class="page">
+  <h1>Learning Library 📚</h1>
+  <p class="muted">Choose a subject and continue learning.</p>
+  <input id="chapterSearch" placeholder="Search chapter or subject..." oninput="renderSubjects()">
+  <div id="subjectList"></div>
+  <div id="chapterArea"></div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice" class="page">
+  <h1>Practice Zone 🎯</h1>
+  <p class="muted">Test your knowledge with chapter questions.</p>
+  <div class="card">
+    <label>Choose subject</label>
+    <select id="practiceSubject" onchange="populatePracticeChapters()"></select>
+    <label>Choose chapter</label>
+    <select id="practiceChapter"></select>
+    <label>Number of questions</label>
+    <select id="practiceCount">
+      <option value="5">5 Questions</option>
+      <option value="10" selected>10 Questions</option>
+      <option value="20">20 Questions</option>
+      <option value="all">All Questions</option>
+    </select>
+    <button class="btn full" onclick="startPractice()">Start Practice →</button>
+  </div>
+  <div id="practiceArea"></div>
+</section>
+
+<!-- TASKS -->
+<section id="tasks" class="page">
+  <h1>Daily Tasks ✅</h1>
+  <p class="muted">Complete your daily goals and earn XP.</p>
+  <div class="card">
+    <div class="row"><h2>Today's progress</h2><span class="badge" id="taskCount">0/3</span></div>
+    <div class="progress"><span id="taskProgress" style="width:0%"></span></div>
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h2>Reward system</h2>
+    <p>Complete a task: <b>+5 XP</b></p>
+    <p>Complete all 3 tasks: <b>+30 bonus XP</b></p>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar" class="page">
+  <h1>Exam Planner 📅</h1>
+  <p class="muted">Organise your exams and syllabus targets.</p>
+  <div class="card">
+    <h2>Add an exam</h2>
+    <label>Exam name</label><input id="examName" placeholder="e.g. Mathematics test">
+    <label>Exam date</label><input type="date" id="examDate">
+    <button class="btn full" onclick="addExam()">Add exam</button>
+  </div>
+  <div id="examList"></div>
+  <div class="card">
+    <h2>Exam syllabus checklist</h2>
+    <p class="muted">Tick the topics you have revised.</p>
+    <div id="examSyllabus"></div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress" class="page">
+  <h1>Your Progress 📈</h1>
+  <div class="grid">
+    <div class="stat">⭐ XP<strong id="progressXP">0</strong></div>
+    <div class="stat">🏆 Rank<strong id="progressRank">Bronze I</strong></div>
+    <div class="stat">📝 Attempted<strong id="progressAttempted">0</strong></div>
+    <div class="stat">✅ Correct<strong id="progressCorrect">0</strong></div>
+  </div>
+  <div class="card">
+    <h2>Level progress</h2>
+    <div class="row"><b id="levelText">Level 1</b><span id="levelXP" class="muted">0/100 XP</span></div>
+    <div class="progress"><span id="levelBar" style="width:0%"></span></div>
+  </div>
+  <div class="card">
+    <h2>Subject-wise progress</h2>
+    <div id="subjectProgress"></div>
+  </div>
+  <div class="card">
+    <h2>Achievements 🏅</h2>
+    <div id="achievements"></div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+  <h1>Your Profile 👤</h1>
+  <div class="card" style="text-align:center">
+    <div id="profileAvatar" style="font-size:65px">👨‍🎓</div>
+    <h2 id="profileName">Student</h2>
+    <span class="badge" id="profileRank">Bronze I</span>
+    <p id="profileXP">0 XP</p>
+  </div>
+  <div class="card">
+    <h2>Personal details</h2>
+    <label>Your name</label><input id="nameInput" placeholder="Enter your name">
+    <label>Choose avatar</label>
+    <div class="row" id="avatarChoices">
+      <button class="btn secondary" onclick="chooseAvatar('👨‍🎓')">👨‍🎓</button>
+      <button class="btn secondary" onclick="chooseAvatar('🧑‍💻')">🧑‍💻</button>
+      <button class="btn secondary" onclick="chooseAvatar('🦸')">🦸</button>
+      <button class="btn secondary" onclick="chooseAvatar('🐼')">🐼</button>
+      <button class="btn secondary" onclick="chooseAvatar('🦉')">🦉</button>
+      <button class="btn secondary" onclick="chooseAvatar('🚀')">🚀</button>
+    </div>
+    <label>Or upload a profile photo</label>
+    <input type="file" accept="image/*" onchange="uploadAvatar(event)">
+    <button class="btn full" onclick="saveProfile()">Save profile</button>
+  </div>
+  <div class="card">
+    <h2>Data management</h2>
+    <button class="btn secondary full" onclick="exportData()">⬇️ Export my progress</button>
+    <label>Import saved progress</label>
+    <input type="file" accept=".json,application/json" onchange="importData(event)">
+    <p class="muted">Export your data regularly to keep a backup.</p>
+  </div>
+  <div class="card">
+    <h2>About ExamVault</h2>
+    <p>ExamVault 7.0 — Your personal learning companion.</p>
+    <p class="muted">Study • Practice • Improve • Achieve</p>
+    <button class="btn danger full" onclick="resetProgress()">Reset all progress</button>
+  </div>
+</section>
+
+<footer>Made for learners • ExamVault 7.0</footer>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="showPage('home')"><b>⌂</b>Home</button>
+  <button class="nav-btn" data-page="learn" onclick="showPage('learn')"><b>📚</b>Learn</button>
+  <button class="nav-btn" data-page="practice" onclick="showPage('practice')"><b>✍️</b>Practice</button>
+  <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><b>☑</b>Tasks</button>
+  <button class="nav-btn" data-page="progress" onclick="showPage('progress')"><b>📊</b>Progress</button>
+</nav>
+
+<div class="modal" id="dailyModal">
+  <div class="modal-box">
+    <div class="row"><h2>📅 Daily study check-in</h2><button class="icon-btn" onclick="closeDaily()">✕</button></div>
+    <p>Welcome to ExamVault! Make today productive.</p>
+    <p>Choose one chapter, practise questions, and complete your daily tasks.</p>
+    <button class="btn full" onclick="closeDaily();showPage('tasks')">Let's study!</button>
+  </div>
+</div>
+
+<script>
+const defaultSubjects = [
+{
+ name:"Mathematics",icon:"➗",chapters:[
+ {title:"Real Numbers",topics:["Euclid's Division Lemma","Fundamental Theorem of Arithmetic","Prime factorisation","HCF and LCM","Irrational numbers","Decimal expansions"],
+ notes:"<h3>1. Euclid's Division Lemma</h3><p>For positive integers a and b, there exist unique integers q and r such that a = bq + r, where 0 ≤ r < b.</p><h3>2. Fundamental Theorem of Arithmetic</h3><p>Every composite number can be expressed as a product of primes, and this factorisation is unique apart from the order of factors.</p><h3>3. HCF and LCM</h3><p>For two positive integers: HCF × LCM = Product of the two numbers.</p><h3>4. Irrational numbers</h3><p>A number that cannot be expressed as p/q, where p and q are integers and q ≠ 0, is irrational.</p><h3>5. Decimal expansion</h3><p>A rational number has a terminating decimal expansion if its denominator in lowest form has only 2 and/or 5 as prime factors.</p>",
+ mcqs:[
+ {q:"The HCF of 12 and 18 is:",o:["2","3","6","9"],a:2,explanation:"The highest common factor is 6."},
+ {q:"Which is an irrational number?",o:["1/2","0.25","√2","4"],a:2,explanation:"√2 cannot be expressed as a ratio of two integers."},
+ {q:"The decimal expansion of 1/8 is:",o:["Terminating","Non-terminating recurring","Non-recurring","None"],a:0,explanation:"1/8 = 0.125."},
+ {q:"The prime factorisation of 60 is:",o:["2×3×10","2²×3×5","3×20","2×30"],a:1,explanation:"60 = 2² × 3 × 5."},
+ {q:"Euclid's division lemma is:",o:["a=b+r","a=bq+r","a=q+r","a=br+q"],a:1,explanation:"a = bq + r, where 0 ≤ r < b."}],
+ board:["Find the HCF of 96 and 404 using Euclid's algorithm.","Prove that √5 is irrational.","Explain the Fundamental Theorem of Arithmetic."]
+ },
+ {title:"Polynomials",topics:["Zeroes of a polynomial","Geometrical meaning of zeroes","Relationship between zeroes and coefficients","Division algorithm"],
+ notes:"<h3>1. Polynomial</h3><p>An algebraic expression containing variables with non-negative integer powers is called a polynomial.</p><h3>2. Zeroes</h3><p>A zero of a polynomial p(x) is a value of x for which p(x)=0.</p><h3>3. Quadratic polynomial</h3><p>For ax²+bx+c, if zeroes are α and β, then α+β = -b/a and αβ = c/a.</p><h3>4. Division algorithm</h3><p>Dividend = Divisor × Quotient + Remainder.</p>",
+ mcqs:[
+ {q:"Degree of 5x³+2x²+1 is:",o:["1","2","3","5"],a:2,explanation:"The highest power is 3."},
+ {q:"Sum of zeroes of ax²+bx+c is:",o:["c/a","-b/a","b/a","-c/a"],a:1,explanation:"Sum = -b/a."},
+ {q:"Product of zeroes is:",o:["c/a","-b/a","-c/a","a/b"],a:0,explanation:"Product = c/a."},
+ {q:"A zero of p(x) is a value for which:",o:["p(x)=1","p(x)=0","x=0","p(x)=x"],a:1,explanation:"A zero makes the polynomial equal to zero."},
+ {q:"A linear polynomial has degree:",o:["0","1","2","3"],a:1,explanation:"The highest power of x is 1."}],
+ board:["Find the zeroes of x²-5x+6.","Verify the relationship between zeroes and coefficients.","Find the remainder when x³+2x²-5 is divided by x-1."]
+ }
+ ]},
+{
+ name:"Science",icon:"🔬",chapters:[
+ {title:"Chemical Reactions and Equations",topics:["Chemical equations","Balancing equations","Combination reactions","Decomposition reactions","Displacement reactions","Oxidation and reduction","Corrosion and rancidity"],
+ notes:"<h3>1. Chemical reaction</h3><p>A process in which one or more substances change into new substances is a chemical reaction.</p><h3>2. Balanced equation</h3><p>A chemical equation is balanced when the number of atoms of each element is equal on both sides.</p><h3>3. Types of reactions</h3><p>Combination: Two or more substances form one product.</p><p>Decomposition: One compound breaks into simpler substances.</p><p>Displacement: A more reactive element displaces a less reactive element.</p><p>Double displacement: Exchange of ions takes place.</p><h3>4. Oxidation and reduction</h3><p>Oxidation involves gain of oxygen or loss of hydrogen. Reduction involves loss of oxygen or gain of hydrogen.</p><h3>5. Corrosion</h3><p>Slow damage of metals due to reactions with air, moisture or chemicals.</p>",
+ mcqs:[
+ {q:"Which gas is released when zinc reacts with dilute HCl?",o:["Oxygen","Hydrogen","Nitrogen","Carbon dioxide"],a:1,explanation:"Zn + 2HCl → ZnCl₂ + H₂."},
+ {q:"A balanced equation follows the law of:",o:["Gravity","Conservation of mass","Motion","Reflection"],a:1,explanation:"Mass is neither created nor destroyed."},
+ {q:"Rusting is an example of:",o:["Corrosion","Neutralisation","Precipitation","Sublimation"],a:0,explanation:"Rusting is corrosion of iron."},
+ {q:"CaO + H₂O forms:",o:["CaCO₃","Ca(OH)₂","CaCl₂","CaSO₄"],a:1,explanation:"Calcium oxide reacts with water to form calcium hydroxide."},
+ {q:"A reaction in which heat is released is:",o:["Endothermic","Exothermic","Photochemical","Reversible"],a:1,explanation:"Exothermic reactions release heat."}],
+ board:["Balance: Fe + H₂O → Fe₃O₄ + H₂.","Explain oxidation and reduction with examples.","What is rancidity? Mention two methods to prevent it."]
+ },
+ {title:"Acids, Bases and Salts",topics:["Properties of acids","Properties of bases","Indicators","pH scale","Neutralisation","Common salts","Uses of baking soda and washing soda"],
+ notes:"<h3>1. Acids</h3><p>Acids produce H⁺ ions in aqueous solution. They turn blue litmus red.</p><h3>2. Bases</h3><p>Bases produce OH⁻ ions in aqueous solution. They turn red litmus blue.</p><h3>3. pH scale</h3><p>The pH scale generally ranges from 0 to 14. Below 7 is acidic, 7 is neutral, and above 7 is basic.</p><h3>4. Neutralisation</h3><p>Acid + Base → Salt + Water.</p><h3>5. Common salts</h3><p>Baking soda: NaHCO₃. Washing soda: Na₂CO₃·10H₂O. Bleaching powder: CaOCl₂. Plaster of Paris: CaSO₄·½H₂O.</p>",
+ mcqs:[
+ {q:"An acid turns blue litmus:",o:["Red","Blue","Green","Yellow"],a:0,explanation:"Acids turn blue litmus red."},
+ {q:"The pH of a neutral solution is:",o:["0","5","7","14"],a:2,explanation:"Pure water has pH 7 at room temperature."},
+ {q:"Chemical formula of baking soda:",o:["NaCl","NaHCO₃","Na₂CO₃","CaCO₃"],a:1,explanation:"Baking soda is sodium hydrogen carbonate."},
+ {q:"Acid + Base produces:",o:["Only gas","Salt and water","Only water","Metal"],a:1,explanation:"This is a neutralisation reaction."},
+ {q:"Which is a natural indicator?",o:["Litmus","Sodium chloride","Sugar","Copper"],a:0,explanation:"Litmus is a natural indicator."}],
+ board:["Explain the importance of pH in everyday life.","Write the preparation and uses of baking soda.","What happens when an acid reacts with a metal carbonate?"]
+ }
+ ]},
+{
+ name:"Social Science",icon:"🌍",chapters:[
+ {title:"The Rise of Nationalism in Europe",topics:["French Revolution and nationalism","Napoleonic reforms","Congress of Vienna","Liberal nationalism","Unification of Italy","Unification of Germany","Balkan nationalism"],
+ notes:"<h3>1. French Revolution</h3><p>The French Revolution helped develop the idea of a nation-state and popular sovereignty.</p><h3>2. Nationalism</h3><p>Nationalism is a sense of collective identity and belonging among people of a nation.</p><h3>3. Congress of Vienna</h3><p>The Congress of Vienna was held in 1815. It aimed to restore conservative order in Europe.</p><h3>4. Unification of Germany</h3><p>Germany was unified under Prussian leadership. Otto von Bismarck played a major role.</p><h3>5. Unification of Italy</h3><p>Giuseppe Mazzini, Count Cavour and Giuseppe Garibaldi were important figures in Italian unification.</p>",
+ mcqs:[
+ {q:"The Congress of Vienna was held in:",o:["1815","1789","1848","1871"],a:0,explanation:"It was held in 1815."},
+ {q:"Who led the unification of Germany?",o:["Mazzini","Bismarck","Garibaldi","Cavour"],a:1,explanation:"Otto von Bismarck led German unification."},
+ {q:"The French Revolution began in:",o:["1776","1789","1815","1848"],a:1,explanation:"The French Revolution began in 1789."},
+ {q:"Young Italy was founded by:",o:["Mazzini","Bismarck","Metternich","Cavour"],a:0,explanation:"Giuseppe Mazzini founded Young Italy."},
+ {q:"The female allegory of France was:",o:["Germania","Marianne","Britannia","Liberty"],a:1,explanation:"Marianne represented the French nation."}],
+ board:["Explain the role of the French Revolution in the growth of nationalism.","Describe the process of German unification.","Who were Mazzini and Garibaldi?"]
+ },
+ {title:"Resources and Development",topics:["Types of resources","Resource planning","Sustainable development","Land resources","Soil types","Soil erosion and conservation"],
+ notes:"<h3>1. Resources</h3><p>Everything available in our environment that can satisfy human needs and is technologically accessible, economically feasible and culturally acceptable is a resource.</p><h3>2. Classification</h3><p>Resources may be classified as natural, human-made and human resources; renewable and non-renewable; individual, community, national and international.</p><h3>3. Sustainable development</h3><p>Development that meets present needs without compromising the ability of future generations to meet their own needs.</p><h3>4. Soil conservation</h3><p>Contour ploughing, terrace farming, strip cropping and shelter belts help reduce soil erosion.</p>",
+ mcqs:[
+ {q:"Which is a renewable resource?",o:["Coal","Petroleum","Solar energy","Natural gas"],a:2,explanation:"Solar energy is naturally replenished."},
+ {q:"Black soil is ideal for:",o:["Cotton","Tea","Jute","Rubber"],a:0,explanation:"Black soil retains moisture and is suitable for cotton."},
+ {q:"Which method reduces soil erosion on slopes?",o:["Terrace farming","Deforestation","Overgrazing","Mining"],a:0,explanation:"Terraces slow down water flow on slopes."},
+ {q:"The first step in resource planning is:",o:["Export","Identification and inventory","Mining","Consumption"],a:1,explanation:"Resources are identified and inventoried first."},
+ {q:"Sustainable development considers:",o:["Only present","Only industry","Present and future generations","Only profit"],a:2,explanation:"It protects the needs of future generations."}],
+ board:["Explain the three stages of resource planning.","What is sustainable development?","Describe methods of soil conservation."]
+ }
+ ]},
+{
+ name:"English",icon:"📖",chapters:[
+ {title:"A Letter to God",topics:["About the author","Lencho's character","The hailstorm","The letter to God","The postmaster","Irony in the story"],
+ notes:"<h3>About the story</h3><p>A Letter to God is written by G. L. Fuentes. It tells the story of Lencho, a farmer whose crop is destroyed by a hailstorm.</p><h3>Lencho</h3><p>Lencho is hardworking and has deep faith in God. He writes a letter asking God for 100 pesos.</p><h3>The postmaster</h3><p>The postmaster collects 70 pesos with help from his employees and sends the money to Lencho.</p><h3>Irony</h3><p>Lencho believes that God sent the money but suspects the post office employees of stealing the remaining amount.</p>",
+ mcqs:[
+ {q:"Who wrote A Letter to God?",o:["Ruskin Bond","G. L. Fuentes","Nelson Mandela","Robert Frost"],a:1,explanation:"The story is by G. L. Fuentes."},
+ {q:"What was Lencho's occupation?",o:["Teacher","Farmer","Postman","Doctor"],a:1,explanation:"Lencho was a farmer."},
+ {q:"How much money did Lencho ask for?",o:["50 pesos","100 pesos","200 pesos","500 pesos"],a:1,explanation:"Lencho asked God for 100 pesos."},
+ {q:"How much money did the postmaster collect?",o:["50 pesos","70 pesos","100 pesos","30 pesos"],a:1,explanation:"The postmaster and employees collected 70 pesos."},
+ {q:"What destroyed Lencho's crop?",o:["Flood","Drought","Hailstorm","Fire"],a:2,explanation:"A hailstorm destroyed his crop."}],
+ board:["Why did Lencho write a letter to God?","Describe the character of the postmaster.","Why did Lencho call the post office employees a bunch of crooks?"]
+ },
+ {title:"Nelson Mandela: Long Walk to Freedom",topics:["Apartheid","Inauguration","Mandela's ideals","Freedom","Courage","Twin obligations"],
+ notes:"<h3>About the chapter</h3><p>This chapter is an extract from Nelson Mandela's autobiography. It describes his inauguration as South Africa's first Black president.</p><h3>Apartheid</h3><p>Apartheid was a system of racial discrimination and segregation in South Africa.</p><h3>Freedom</h3><p>Mandela believed that freedom is indivisible and that both the oppressed and the oppressor need liberation.</p><h3>Courage</h3><p>Courage is not the absence of fear, but the triumph over it.</p>",
+ mcqs:[
+ {q:"Nelson Mandela became president in:",o:["1990","1994","1996","2000"],a:1,explanation:"His inauguration took place in 1994."},
+ {q:"Apartheid was a system of:",o:["Equality","Racial discrimination","Education","Trade"],a:1,explanation:"Apartheid separated people on racial grounds."},
+ {q:"Mandela's autobiography is titled:",o:["The Long Walk to Freedom","My Experiments","Wings of Fire","Discovery"],a:0,explanation:"The autobiography is Long Walk to Freedom."},
+ {q:"According to Mandela, courage is:",o:["Absence of fear","Triumph over fear","Anger","Power"],a:1,explanation:"Courage means triumph over fear."},
+ {q:"Mandela's inauguration took place in:",o:["Pretoria","London","Delhi","New York"],a:0,explanation:"The inauguration took place in Pretoria."}],
+ board:["What does Mandela mean by the twin obligations?","Explain the meaning of courage according to Mandela.","What was apartheid?"]
+ }
+ ]},
+{
+ name:"Hindi",icon:"🖋️",chapters:[
+ {title:"सूरदास के पद",topics:["कवि परिचय","गोपियों का प्रेम","उद्धव का ज्ञान","भक्ति भावना","काव्य सौंदर्य"],
+ notes:"<h3>कवि परिचय</h3><p>सूरदास भक्तिकाल के प्रमुख कृष्णभक्त कवि थे। उनकी रचनाओं में कृष्ण के प्रति प्रेम और भक्ति का सुंदर चित्रण मिलता है।</p><h3>मुख्य भाव</h3><p>इन पदों में गोपियों का कृष्ण के प्रति अनन्य प्रेम और उद्धव के ज्ञान पर उनकी प्रतिक्रिया व्यक्त हुई है।</p><h3>भक्ति भावना</h3><p>गोपियों के लिए कृष्ण का प्रेम केवल भावना नहीं, बल्कि उनके जीवन का आधार है।</p>",
+ mcqs:[
+ {q:"सूरदास किस भक्ति धारा के कवि हैं?",o:["रामभक्ति","कृष्णभक्ति","शैव","सूफी"],a:1,explanation:"सूरदास कृष्णभक्ति शाखा के प्रमुख कवि हैं।"},
+ {q:"गोपियाँ किससे प्रेम करती थीं?",o:["राम","कृष्ण","उद्धव","अर्जुन"],a:1,explanation:"गोपियों का प्रेम श्रीकृष्ण के प्रति था।"},
+ {q:"उद्धव किसका संदेश लेकर आए?",o:["राम","कृष्ण","बलराम","नंद"],a:1,explanation:"उद्धव कृष्ण का संदेश लेकर आए थे।"},
+ {q:"सूरदास की भाषा मुख्यतः है:",o:["अवधी","ब्रजभाषा","खड़ी बोली","भोजपुरी"],a:1,explanation:"सूरदास ने मुख्यतः ब्रजभाषा में रचना की।"},
+ {q:"सूरदास किस काल के कवि हैं?",o:["रीतिकाल","भक्तिकाल","आधुनिक काल","आदिकाल"],a:1,explanation:"सूरदास भक्तिकाल के कवि हैं।"}],
+ board:["गोपियों ने उद्धव को भाग्यवान क्यों कहा?","गोपियों के प्रेम की विशेषताएँ लिखिए।","सूरदास का साहित्यिक परिचय दीजिए।"]
+ },
+ {title:"समास",topics:["समास की परिभाषा","अव्ययीभाव समास","तत्पुरुष समास","द्वंद्व समास","द्विगु समास","बहुव्रीहि समास","कर्मधारय समास"],
+ notes:"<h3>समास</h3><p>दो या दो से अधिक शब्दों के मेल से बने संक्षिप्त शब्द को समास कहते हैं। समास के विग्रह में उसका विस्तृत अर्थ बताया जाता है।</p><h3>समास के प्रमुख भेद</h3><p>अव्ययीभाव: पहला पद प्रधान होता है। उदाहरण: यथाशक्ति।</p><p>तत्पुरुष: दूसरा पद प्रधान होता है। उदाहरण: राजपुत्र = राजा का पुत्र।</p><p>द्वंद्व: दोनों पद प्रधान होते हैं। उदाहरण: माता-पिता।</p><p>द्विगु: पहला पद संख्यावाचक होता है। उदाहरण: नवरत्न।</p><p>बहुव्रीहि: कोई पद प्रधान नहीं होता; अन्य अर्थ निकलता है। उदाहरण: दशानन।</p><p>कर्मधारय: विशेषण-विशेष्य का संबंध होता है। उदाहरण: नीलकमल।</p>",
+ mcqs:[
+ {q:"'माता-पिता' में कौन-सा समास है?",o:["द्वंद्व","तत्पुरुष","द्विगु","बहुव्रीहि"],a:0,explanation:"दोनों पद समान रूप से प्रधान हैं।"},
+ {q:"'यथाशक्ति' कौन-सा समास है?",o:["द्वंद्व","अव्ययीभाव","द्विगु","कर्मधारय"],a:1,explanation:"अव्ययीभाव समास में पहला पद प्रधान होता है।"},
+ {q:"'राजपुत्र' का विग्रह है:",o:["राजा और पुत्र","राजा का पुत्र","राजा जैसा पुत्र","पुत्र का राजा"],a:1,explanation:"राजा का पुत्र तत्पुरुष समास है।"},
+ {q:"'दशानन' किसका उदाहरण है?",o:["द्वंद्व","बहुव्रीहि","द्विगु","अव्ययीभाव"],a:1,explanation:"दशानन का अर्थ है दस मुख वाला अर्थात रावण।"},
+ {q:"'नीलकमल' में कौन-सा समास है?",o:["कर्मधारय","द्वंद्व","द्विगु","बहुव्रीहि"],a:0,explanation:"नीला है जो कमल, यह कर्मधारय समास है।"}],
+ board:["समास की परिभाषा उदाहरण सहित लिखिए।","द्वंद्व और द्विगु समास में अंतर लिखिए।","निम्न शब्दों का समास-विग्रह कीजिए: राजपुत्र, यथाशक्ति, नीलकमल।"]
+ }
+ ]},
+{
+ name:"Information Technology",icon:"💻",chapters:[
+ {title:"Electronic Spreadsheet",topics:["Spreadsheet basics","Rows and columns","Cell references","Formulas and functions","Charts","Sorting and filtering","What-if analysis","Subtotal"],
+ notes:"<h3>Spreadsheet</h3><p>A spreadsheet is an electronic document used to organise, calculate and analyse data in rows and columns.</p><h3>Cell reference</h3><p>A cell reference identifies a cell using its column letter and row number, such as A1.</p><h3>Types of references</h3><p>Relative: Changes when copied. Absolute: Remains fixed, for example $A$1. Mixed: Only row or column is fixed.</p><h3>Functions</h3><p>SUM adds values, AVERAGE calculates mean, MAX finds the largest value and MIN finds the smallest value.</p><h3>What-if analysis</h3><p>It is used to see how changing input values affects results.</p><h3>Subtotal</h3><p>Subtotal calculates summary values for groups of data.</p>",
+ mcqs:[
+ {q:"A spreadsheet is made of:",o:["Slides","Rows and columns","Pages only","Frames"],a:1,explanation:"Spreadsheets organise information in rows and columns."},
+ {q:"Which function adds values?",o:["MAX","MIN","SUM","COUNT"],a:2,explanation:"SUM adds selected values."},
+ {q:"An absolute cell reference is:",o:["A1","$A$1","A$1","$A1"],a:1,explanation:"Both row and column are fixed."},
+ {q:"What-if analysis is used to:",o:["Change fonts","Test different input values","Insert images","Print sheets"],a:1,explanation:"It analyses the effect of changing input values."},
+ {q:"Which function finds the average?",o:["SUM","COUNT","AVERAGE","MAX"],a:2,explanation:"AVERAGE calculates the arithmetic mean."}],
+ board:["Explain relative, absolute and mixed cell references.","What is What-if analysis?","Explain the use of the Subtotal feature."]
+ },
+ {title:"Digital Documentation",topics:["Word processor","Formatting text","Styles","Images","Tables","Headers and footers","Mail merge","Templates"],
+ notes:"<h3>Digital documentation</h3><p>Digital documentation means creating, editing, formatting and storing documents using software.</p><h3>Formatting</h3><p>Formatting changes the appearance of text, paragraphs and pages.</p><h3>Styles</h3><p>Styles are predefined sets of formatting options that help maintain consistency.</p><h3>Mail merge</h3><p>Mail merge creates multiple personalised documents using a common template and a data source.</p><h3>Templates</h3><p>A template is a pre-designed document layout that can be reused.</p>",
+ mcqs:[
+ {q:"Which is a word processor?",o:["LibreOffice Writer","Calculator","Paint","VLC"],a:0,explanation:"LibreOffice Writer is a word processor."},
+ {q:"Mail merge is used to:",o:["Create personalised documents","Draw pictures","Play audio","Calculate totals"],a:0,explanation:"Mail merge combines a main document with data."},
+ {q:"A header appears:",o:["At the top of a page","At the bottom","Only in tables","In the status bar"],a:0,explanation:"A header is displayed at the top of a page."},
+ {q:"Styles help to:",o:["Maintain consistent formatting","Delete files","Browse websites","Play videos"],a:0,explanation:"Styles apply consistent formatting."},
+ {q:"A template is:",o:["A reusable document design","A computer virus","A spreadsheet formula","A printer"],a:0,explanation:"Templates provide a ready-made layout."}],
+ board:["What is mail merge? Explain its components.","Explain the advantages of using styles.","Differentiate between a template and a document."]
+ }
+ ]}
+];
+
+const defaultTasks=["Study one chapter for 30 minutes","Solve 10 practice questions","Revise yesterday's topics"];
+const KEY="examvault7_data";
+const POPUP_KEY="examvault7_popup_date";
+
+function freshData(){
+ return {
+  xp:0,attempted:0,correct:0,completed:[],topics:{},notes:{},
+  tasksDate:"",tasksDone:[],bonusDate:"",exams:[],
+  examTopics:{},name:"Student",avatar:"👨‍🎓",photo:"",
+  theme:"dark",streak:1,lastStudy:""
+ };
+}
+let data;
+try{data=Object.assign(freshData(),JSON.parse(localStorage.getItem(KEY)||"{}"))}
+catch(e){data=freshData()}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ updateAll();
+}
+function allChapters(){
+ return defaultSubjects.flatMap(s=>s.chapters.map(c=>({subject:s.name,chapter:c})));
+}
+function rank(){
+ if(data.xp>=3000)return "Legend";
+ if(data.xp>=1500)return "Diamond";
+ if(data.xp>=800)return "Gold III";
+ if(data.xp>=500)return "Gold II";
+ if(data.xp>=300)return "Gold I";
+ if(data.xp>=150)return "Silver III";
+ if(data.xp>=100)return "Silver II";
+ if(data.xp>=50)return "Silver I";
+ if(data.xp>=25)return "Bronze III";
+ if(data.xp>=10)return "Bronze II";
+ return "Bronze I";
+}
+function level(){return Math.floor(data.xp/100)+1}
+function accuracy(){return data.attempted?Math.round(data.correct/data.attempted*100):0}
+function chapterKey(subject,title){return subject+"|"+title}
+function isCompleted(subject,title){return data.completed.includes(chapterKey(subject,title))}
+function topicKey(subject,title,i){return chapterKey(subject,title)+"|"+i}
+function checkedTopic(subject,title,i){return !!data.topics[topicKey(subject,title,i)]}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="learn")renderSubjects();
+ if(id==="tasks")renderTasks();
+ if(id==="calendar")renderCalendar();
+ if(id==="progress")renderProgress();
+ if(id==="profile")renderProfile();
+ window.scrollTo(0,0);
+}
+function toggleTheme(){
+ data.theme=data.theme==="light"?"dark":"light";
+ document.body.classList.toggle("light",data.theme==="light");
+ save();
+}
+function updateAll(){
+ document.body.classList.toggle("light",data.theme==="light");
+ const total=allChapters().length,done=data.completed.length;
+ const pct=Math.round(done/total*100);
+ document.getElementById("homeXP").textContent=data.xp;
+ document.getElementById("homeCompleted").textContent=done;
+ document.getElementById("homeAccuracy").textContent=accuracy()+"%";
+ document.getElementById("homeStreak").textContent=data.streak+" day"+(data.streak===1?"":"s");
+ document.getElementById("rankHome").textContent=rank();
+ document.getElementById("homeProgressText").textContent=pct+"%";
+ document.getElementById("homeProgress").style.width=pct+"%";
+ document.getElementById("homeProgressSub").textContent=done+" of "+total+" chapters completed";
+ document.getElementById("progressXP").textContent=data.xp;
+ document.getElementById("progressRank").textContent=rank();
+ document.getElementById("progressAttempted").textContent=data.attempted;
+ document.getElementById("progressCorrect").textContent=data.correct;
+ document.getElementById("levelText").textContent="Level "+level();
+ document.getElementById("levelXP").textContent=(data.xp%100)+"/100 XP";
+ document.getElementById("levelBar").style.width=(data.xp%100)+"%";
+ document.getElementById("profileName").textContent=data.name;
+ document.getElementById("profileXP").textContent=data.xp+" XP";
+ document.getElementById("profileRank").textContent=rank();
+ document.getElementById("profileAvatar").innerHTML=data.photo?'<img src="'+data.photo+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover">':data.avatar;
+ document.getElementById("headerAvatar").textContent=data.photo?"📷":data.avatar;
+ renderHomeTasks();
+}
+function renderHomeTasks(){
+ if(data.tasksDate!==today()){data.tasksDate=today();data.tasksDone=[];data.bonusDate="";}
+ document.getElementById("homeTasks").innerHTML=defaultTasks.map((t,i)=>
+ `<div class="topic"><span>${data.tasksDone.includes(i)?"✅":"◯"}</span>${t}</div>`).join("");
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function renderSubjects(){
+ const q=(document.getElementById("chapterSearch").value||"").toLowerCase();
+ const html=defaultSubjects.map((s,si)=>{
+ const filtered=s.chapters.filter(c=>(s.name+" "+c.title).toLowerCase().includes(q));
+ if(!filtered.length)return "";
+ return `<div class="card"><div class="subject"><div class="subject-icon">${s.icon}</div><div><h2>${s.name}</h2><p class="muted">${s.chapters.length} chapters</p></div></div>
+ ${filtered.map(c=>{
+ const done=isCompleted(s.name,c.title);
+ return `<div class="card"><div class="row"><b>${escapeHTML(c.title)}</b><span>${done?"✅":"📘"}</span></div>
+ <p class="muted">${c.topics.length} topics • ${c.mcqs.length} MCQs</p>
+ <button class="btn secondary full" onclick="openChapter(${si},${s.chapters.indexOf(c)})">Open chapter →</button></div>`;
+ }).join("")}</div>`;
+ }).join("");
+ document.getElementById("subjectList").innerHTML=html||"<p>No chapters found.</p>";
+}
+let currentChapter=null;
+function openChapter(si,ci){
+ const s=defaultSubjects[si],c=s.chapters[ci];
+ currentChapter={subject:s.name,chapter:c};
+ const key=chapterKey(s.name,c.title);
+ const done=isCompleted(s.name,c.title);
+ document.getElementById("chapterArea").innerHTML=`
+ <div class="card">
+ <button class="btn secondary small" onclick="document.getElementById('chapterArea').innerHTML=''">← Back to library</button>
+ <h1>${escapeHTML(c.title)}</h1><span class="badge">${s.name}</span>
+ <div class="tabs">
+ <button class="btn small" onclick="chapterTab('notes')">📖 Notes</button>
+ <button class="btn secondary small" onclick="chapterTab('topics')">☑ Topics</button>
+ <button class="btn secondary small" onclick="chapterTab('quiz')">📝 MCQs</button>
+ <button class="btn secondary small" onclick="chapterTab('board')">✍️ Board Qs</button>
+ <button class="btn secondary small" onclick="chapterTab('mynotes')">🗒 My notes</button>
+ </div>
+ <div id="chapterContent"></div>
+ <button class="btn gold full" onclick="completeChapter('${escapeHTML(key)}')">${done?"✓ Chapter completed":"Mark chapter complete (+20 XP)"}</button>
+ </div>`;
+ chapterTab("notes");
+ document.getElementById("chapterArea").scrollIntoView({behavior:"smooth"});
+}
+function chapterTab(tab){
+ if(!currentChapter)return;
+ const c=currentChapter.chapter,s=currentChapter.subject;
+ const box=document.getElementById("chapterContent");
+ if(tab==="notes")box.innerHTML=`<h2>Chapter Notes</h2>${c.notes}`;
+ if(tab==="topics"){
+ box.innerHTML="<h2>Topic checklist</h2>"+c.topics.map((t,i)=>`
+ <label class="topic"><input type="checkbox" ${checkedTopic(s,c.title,i)?"checked":""} onchange="toggleTopic('${escapeHTML(s)}','${escapeHTML(c.title)}',${i},this.checked)">
+ <span>${escapeHTML(t)}</span></label>`).join("");
+ }
+ if(tab==="quiz")box.innerHTML=`<h2>Chapter MCQs</h2><p class="muted">${c.mcqs.length} questions</p><button class="btn full" onclick="startChapterQuiz()">Start chapter quiz</button><div id="chapterQuiz"></div>`;
+ if(tab==="board")box.innerHTML="<h2>Board examination questions</h2>"+c.board.map((q,i)=>`<div class="card"><b>Q${i+1}.</b> ${escapeHTML(q)}</div>`).join("");
+ if(tab==="mynotes")box.innerHTML=`<h2>My personal notes</h2><textarea id="personalNote" placeholder="Write your own revision notes...">${escapeHTML(data.notes[chapterKey(s,c.title)]||"")}</textarea><button class="btn full" onclick="saveChapterNote()">Save notes</button>`;
+}
+function toggleTopic(s,c,i,checked){
+ const k=topicKey(s,c,i),old=!!data.topics[k];
+ if(old===checked)return;
+ data.topics[k]=checked;
+ if(checked)data.xp+=3;
+ save();
+}
+function saveChapterNote(){
+ data.notes[chapterKey(currentChapter.subject,currentChapter.chapter.title)]=document.getElementById("personalNote").value;
+ save();alert("Your notes have been saved!");
+}
+function completeChapter(key){
+ if(data.completed.includes(key))return alert("This chapter is already completed!");
+ data.completed.push(key);data.xp+=20;save();
+ alert("Congratulations! +20 XP 🎉");
+ openChapter(defaultSubjects.findIndex(s=>s.name===currentChapter.subject),defaultSubjects.find(s=>s.name===currentChapter.subject).chapters.indexOf(currentChapter.chapter));
+}
+let quizState=null;
+function startChapterQuiz(){
+ const c=currentChapter.chapter;
+ quizState={questions:c.mcqs,index:0,score:0,answered:false,practice:false};
+ renderQuizQuestion("chapterQuiz");
+}
+function populatePracticeChapters(){
+ const si=Number(document.getElementById("practiceSubject").value);
+ document.getElementById("practiceChapter").innerHTML=defaultSubjects[si].chapters.map((c,i)=>`<option value="${i}">${escapeHTML(c.title)}</option>`).join("");
+}
+function startPractice(){
+ const si=Number(document.getElementById("practiceSubject").value);
+ const ci=Number(document.getElementById("practiceChapter").value);
+ const c=defaultSubjects[si].chapters[ci];
+ let qs=[...c.mcqs].sort(()=>Math.random()-.5);
+ const count=document.getElementById("practiceCount").value;
+ if(count!=="all")qs=qs.slice(0,Number(count));
+ quizState={questions:qs,index:0,score:0,answered:false,practice:true};
+ document.getElementById("practiceArea").innerHTML='<div class="card"><div id="practiceQuiz"></div></div>';
+ renderQuizQuestion("practiceQuiz");
+}
+function renderQuizQuestion(target){
+ const box=document.getElementById(target);
+ if(!box||!quizState)return;
+ const st=quizState;
+ if(st.index>=st.questions.length){
+ box.innerHTML=`<h2>Practice completed! 🎉</h2><h1>${st.score}/${st.questions.length}</h1><p>Your accuracy: ${Math.round(st.score/st.questions.length*100)}%</p><button class="btn full" onclick="showPage('practice')">Try again</button>`;
+ return;
+ }
+ const q=st.questions[st.index];
+ box.innerHTML=`<div class="row"><span class="badge">Question ${st.index+1}/${st.questions.length}</span><span class="muted">Score: ${st.score}</span></div>
+ <div class="progress"><span style="width:${st.index/st.questions.length*100}%"></span></div>
+ <div class="question">${escapeHTML(q.q)}</div>
+ <div id="options">${q.o.map((o,i)=>`<button class="option" onclick="answerQuestion(${i},'${target}')">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div>
+ <div id="feedback"></div>`;
+}
+function answerQuestion(choice,target){
+ const st=quizState;
+ if(!st||st.answered)return;
+ st.answered=true;
+ const q=st.questions[st.index],buttons=document.querySelectorAll("#"+target+" .option");
+ buttons.forEach((b,i)=>{
+ b.disabled=true;
+ if(i===q.a)b.classList.add("correct");
+ if(i===choice&&choice!==q.a)b.classList.add("wrong");
+ });
+ const correct=choice===q.a;
+ if(correct){
+ st.score++;
+ if(st.practice){data.correct++;data.xp+=10;}
+ }
+ if(st.practice)data.attempted++;
+ save();
+ document.getElementById(target).querySelector("#feedback").innerHTML=
+ `<div class="card"><b style="color:${correct?"var(--green)":"var(--red)"}">${correct?"Correct! +10 XP 🎉":"Not quite. Keep learning!"}</b><p>${escapeHTML(q.explanation||"Review this concept and try again.")}</p><button class="btn full" onclick="nextQuestion('${target}')">${st.index===st.questions.length-1?"See result":"Next question →"}</button></div>`;
+}
+function nextQuestion(target){
+ quizState.index++;quizState.answered=false;renderQuizQuestion(target);
+}
+function renderTasks(){
+ if(data.tasksDate!==today()){data.tasksDate=today();data.tasksDone=[];data.bonusDate="";save();}
+ const done=data.tasksDone.length;
+ document.getElementById("taskCount").textContent=done+"/3";
+ document.getElementById("taskProgress").style.width=(done/3*100)+"%";
+ document.getElementById("taskList").innerHTML=defaultTasks.map((t,i)=>`
+ <label class="topic"><input type="checkbox" ${data.tasksDone.includes(i)?"checked":""} onchange="toggleTask(${i},this.checked)">
+ <span>${t}</span><span class="badge">+5 XP</span></label>`).join("");
+}
+function toggleTask(i,checked){
+ if(checked&&!data.tasksDone.includes(i)){data.tasksDone.push(i);data.xp+=5;}
+ if(!checked)data.tasksDone=data.tasksDone.filter(x=>x!==i);
+ if(data.tasksDone.length===3&&data.bonusDate!==today()){data.xp+=30;data.bonusDate=today();alert("All daily tasks completed! +30 bonus XP 🎉");}
+ save();renderTasks();
+}
+function addExam(){
+ const name=document.getElementById("examName").value.trim(),date=document.getElementById("examDate").value;
+ if(!name||!date)return alert("Please enter an exam name and date.");
+ data.exams.push({name,date});data.exams.sort((a,b)=>a.date.localeCompare(b.date));
+ document.getElementById("examName").value="";save();renderCalendar();
+}
+function renderCalendar(){
+ document.getElementById("examList").innerHTML="<h2>Your exams</h2>"+(data.exams.length?data.exams.map((e,i)=>`
+ <div class="card row"><div><b>${escapeHTML(e.name)}</b><p class="muted">${e.date}</p></div><button class="btn danger small" onclick="deleteExam(${i})">Delete</button></div>`).join(""):"<p class='muted'>No exams added yet.</p>");
+ document.getElementById("examSyllabus").innerHTML=allChapters().map(({subject,chapter})=>
+ `<label class="topic"><input type="checkbox" ${data.examTopics[chapterKey(subject,chapter.title)]?"checked":""} onchange="toggleExamTopic('${escapeHTML(chapterKey(subject,chapter.title))}',this.checked)"><span>${escapeHTML(subject)} — ${escapeHTML(chapter.title)}</span></label>`).join("");
+}
+function deleteExam(i){data.exams.splice(i,1);save();renderCalendar();}
+function toggleExamTopic(k,v){data.examTopics[k]=v;save();}
+function renderProgress(){
+ document.getElementById("subjectProgress").innerHTML=defaultSubjects.map(s=>{
+ const total=s.chapters.length,done=s.chapters.filter(c=>isCompleted(s.name,c.title)).length;
+ return `<div class="card"><div class="row"><b>${s.icon} ${s.name}</b><span>${done}/${total}</span></div><div class="progress"><span style="width:${done/total*100}%"></span></div></div>`;
+ }).join("");
+ const achievements=[
+ ["🌱","First steps",data.xp>=10],
+ ["📘","First chapter completed",data.completed.length>=1],
+ ["🎯","10 questions attempted",data.attempted>=10],
+ ["⭐","100 XP earned",data.xp>=100],
+ ["🏆","500 XP earned",data.xp>=500],
+ ["🔥","All chapters completed",data.completed.length===allChapters().length]
+ ];
+ document.getElementById("achievements").innerHTML=achievements.map(a=>`<div class="topic">${a[0]} ${a[1]} <span class="badge">${a[2]?"Unlocked":"Locked"}</span></div>`).join("");
+}
+function renderProfile(){
+ document.getElementById("nameInput").value=data.name;
+ document.getElementById("profileName").textContent=data.name;
+}
+function chooseAvatar(a){data.avatar=a;data.photo="";renderProfile();updateAll();}
+function uploadAvatar(e){
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>2*1024*1024)return alert("Please choose an image smaller than 2 MB.");
+ const reader=new FileReader();
+ reader.onload=()=>{data.photo=reader.result;updateAll();};
+ reader.readAsDataURL(file);
+}
+function saveProfile(){
+ data.name=document.getElementById("nameInput").value.trim()||"Student";
+ save();alert("Profile saved!");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="ExamVault-Backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const imported=JSON.parse(reader.result);
+ if(typeof imported!=="object"||imported===null||!Array.isArray(imported.completed))throw Error();
+ data=Object.assign(freshData(),imported);save();alert("Progress imported successfully!");
+ }catch(err){alert("Invalid backup file.");}
+ };
+ reader.readAsText(file);
+}
+function resetProgress(){
+ if(!confirm("Are you sure? This will erase your saved progress, XP, notes and profile."))return;
+ data=freshData();save();location.reload();
+}
+function closeDaily(){
+ document.getElementById("dailyModal").classList.remove("show");
+ localStorage.setItem(POPUP_KEY,today());
+}
+
+// Initialise
+function init(){
+ document.body.classList.toggle("light",data.theme==="light");
+ const sub=document.getElementById("practiceSubject");
+ sub.innerHTML=defaultSubjects.map((s,i)=>`<option value="${i}">${s.name}</option>`).join("");
+ populatePracticeChapters();
+ renderSubjects();
+ renderTasks();
+ updateAll();
+ const last=data.lastStudy;
+ if(last!==today()){
+  if(last){
+   const diff=(new Date(today())-new Date(last))/86400000;
+   data.streak=diff===1?(data.streak||0)+1:1;
+  }
+  data.lastStudy=today();save();
+ }
+ if(localStorage.getItem(POPUP_KEY)!==today()){
+  setTimeout(()=>document.getElementById("dailyModal").classList.add("show"),700);
+ }
+}
+init();
+</script>
+</body>
+</html>
